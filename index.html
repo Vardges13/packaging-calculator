@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ЭВЕРЕСТ-ТЕХ — Калькулятор упаковки</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #1a1a1a;
+  --bg2: #242424;
+  --bg3: #2e2e2e;
+  --card: #2a2a2a;
+  --border: #3a3a3a;
+  --text: #e8e8e8;
+  --text2: #aaa;
+  --green: #4caf50;
+  --green-dim: #2e7d32;
+  --brown: #8d6e63;
+  --brown-light: #a1887f;
+  --amber: #ffb74d;
+  --red: #ef5350;
+  --wood-gradient: linear-gradient(135deg, #5d4037 0%, #3e2723 100%);
+  --radius: 12px;
+  --shadow: 0 4px 24px rgba(0,0,0,0.4);
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+/* Header */
+.header {
+  background: var(--wood-gradient);
+  padding: 28px 20px 22px;
+  text-align: center;
+  border-bottom: 3px solid var(--green);
+  position: relative;
+  overflow: hidden;
+}
+.header::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: repeating-linear-gradient(90deg, transparent, transparent 40px, rgba(255,255,255,0.02) 40px, rgba(255,255,255,0.02) 80px);
+}
+.header h1 {
+  font-size: 2rem;
+  font-weight: 900;
+  letter-spacing: 6px;
+  color: #fff;
+  text-shadow: 0 2px 8px rgba(0,0,0,0.5);
+  position: relative;
+}
+.header h1 .mountain { color: var(--green); }
+.header .subtitle {
+  font-size: 1rem;
+  color: rgba(255,255,255,0.7);
+  margin-top: 4px;
+  letter-spacing: 2px;
+  position: relative;
+}
+
+/* Container */
+.container {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 24px 16px 60px;
+}
+
+/* Form */
+.form-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 28px 24px;
+  margin-bottom: 24px;
+  box-shadow: var(--shadow);
+}
+.form-card h2 {
+  font-size: 1.2rem;
+  margin-bottom: 20px;
+  color: var(--green);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+.form-group { display: flex; flex-direction: column; gap: 6px; }
+.form-group.full { grid-column: 1 / -1; }
+.form-group label {
+  font-size: 0.85rem;
+  color: var(--text2);
+  font-weight: 500;
+}
+.form-group input[type="number"],
+.form-group input[type="text"] {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 14px;
+  color: var(--text);
+  font-size: 1rem;
+  transition: border-color 0.2s;
+  width: 100%;
+}
+.form-group input:focus {
+  outline: none;
+  border-color: var(--green);
+}
+.form-group input:invalid {
+  border-color: var(--red);
+}
+
+.radio-group {
+  display: flex;
+  gap: 12px;
+  margin-top: 2px;
+}
+.radio-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 18px;
+  cursor: pointer;
+  transition: all 0.2s;
+  flex: 1;
+  justify-content: center;
+  font-weight: 500;
+}
+.radio-label:hover { border-color: var(--green-dim); }
+.radio-label input { display: none; }
+.radio-label input:checked + span { color: var(--green); }
+.radio-label:has(input:checked) {
+  border-color: var(--green);
+  background: rgba(76,175,80,0.08);
+}
+
+.hint {
+  font-size: 0.75rem;
+  color: var(--text2);
+  margin-top: 2px;
+}
+
+/* Buttons */
+.btn-row {
+  display: flex;
+  gap: 12px;
+  margin-top: 24px;
+  flex-wrap: wrap;
+}
+.btn {
+  padding: 12px 28px;
+  border: none;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.btn-primary {
+  background: var(--green);
+  color: #fff;
+}
+.btn-primary:hover { background: #43a047; transform: translateY(-1px); }
+.btn-secondary {
+  background: var(--bg3);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+.btn-secondary:hover { background: var(--border); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* Results */
+#results { display: none; }
+#results.visible { display: block; animation: fadeIn 0.4s ease; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.result-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow);
+}
+.result-card h3 {
+  font-size: 1.1rem;
+  margin-bottom: 16px;
+  color: var(--amber);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Summary cards */
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 14px;
+}
+.summary-item {
+  background: var(--bg);
+  border-radius: 10px;
+  padding: 16px;
+  text-align: center;
+  border: 1px solid var(--border);
+}
+.summary-item .value {
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--green);
+  margin-bottom: 4px;
+}
+.summary-item .label {
+  font-size: 0.8rem;
+  color: var(--text2);
+}
+
+/* Table */
+.spec-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+.spec-table thead th {
+  background: var(--bg);
+  color: var(--green);
+  padding: 10px 12px;
+  text-align: left;
+  font-weight: 600;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border-bottom: 2px solid var(--green-dim);
+}
+.spec-table tbody td {
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--border);
+}
+.spec-table tbody tr:hover { background: rgba(76,175,80,0.04); }
+.spec-table .group-header td {
+  background: var(--bg3);
+  font-weight: 700;
+  color: var(--brown-light);
+  padding: 8px 12px;
+  font-size: 0.85rem;
+  letter-spacing: 0.5px;
+}
+.spec-table .total-row td {
+  font-weight: 700;
+  color: var(--green);
+  border-top: 2px solid var(--green-dim);
+  padding-top: 12px;
+}
+.table-wrap { overflow-x: auto; }
+
+/* Constructive description */
+.constructive-text {
+  background: var(--bg);
+  border-radius: 8px;
+  padding: 16px;
+  font-size: 0.9rem;
+  line-height: 1.8;
+  color: var(--text2);
+  border-left: 3px solid var(--brown);
+}
+.constructive-text strong { color: var(--text); }
+
+/* SVG visualization */
+.viz-container {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+.viz-box {
+  background: var(--bg);
+  border-radius: 8px;
+  padding: 16px;
+  text-align: center;
+  border: 1px solid var(--border);
+}
+.viz-box h4 {
+  font-size: 0.85rem;
+  color: var(--text2);
+  margin-bottom: 10px;
+}
+.viz-box svg { max-width: 100%; height: auto; }
+
+/* Disclaimer */
+.disclaimer {
+  text-align: center;
+  color: var(--text2);
+  font-size: 0.8rem;
+  margin-top: 24px;
+  padding: 16px;
+  border-top: 1px solid var(--border);
+}
+
+/* Mobile */
+@media (max-width: 700px) {
+  .header h1 { font-size: 1.5rem; letter-spacing: 3px; }
+  .form-grid { grid-template-columns: 1fr; }
+  .summary-grid { grid-template-columns: 1fr 1fr; }
+  .viz-container { grid-template-columns: 1fr; }
+  .btn-row { flex-direction: column; }
+  .btn { justify-content: center; }
+  .form-card { padding: 20px 16px; }
+  .result-card { padding: 18px 14px; }
+  .spec-table { font-size: 0.8rem; }
+  .spec-table thead th, .spec-table tbody td { padding: 7px 8px; }
+}
+@media (max-width: 400px) {
+  .summary-grid { grid-template-columns: 1fr; }
+  .header h1 { font-size: 1.2rem; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1><span class="mountain">▲</span> ЭВЕРЕСТ-ТЕХ</h1>
+  <div class="subtitle">Калькулятор упаковки</div>
+</div>
+
+<div class="container">
+
+  <!-- Input Form -->
+  <div class="form-card">
+    <h2>📦 Параметры ящика</h2>
+    <div class="form-grid">
+
+      <div class="form-group full">
+        <label>Ширина паллета / ящика</label>
+        <div class="radio-group">
+          <label class="radio-label">
+            <input type="radio" name="width" value="1200" checked>
+            <span>1200 мм</span>
+          </label>
+          <label class="radio-label">
+            <input type="radio" name="width" value="1000">
+            <span>1000 мм</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="length">Длина ящика (мм)</label>
+        <input type="number" id="length" value="2000" min="500" max="6000" step="100">
+        <span class="hint">от 500 до 6000, шаг 100</span>
+      </div>
+
+      <div class="form-group">
+        <label for="height">Высота ящика (мм)</label>
+        <input type="number" id="height" value="800" min="300" max="2500" step="50">
+        <span class="hint">от 300 до 2500, шаг 50</span>
+      </div>
+
+      <div class="form-group">
+        <label for="weight">Вес груза (кг)</label>
+        <input type="number" id="weight" value="500" min="10" max="5000" step="1">
+        <span class="hint">от 10 до 5000 кг</span>
+      </div>
+
+      <div class="form-group">
+        <label for="price">Цена пиломатериала (₽/м³)</label>
+        <input type="number" id="price" value="12000" min="1000" max="100000" step="500">
+        <span class="hint">рыночная цена обрезной доски/бруса</span>
+      </div>
+
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="calculate()">🧮 Рассчитать</button>
+      <button class="btn btn-secondary" id="downloadBtn" onclick="downloadSpec()" disabled>📥 Скачать спецификацию</button>
+    </div>
+  </div>
+
+  <!-- Results -->
+  <div id="results">
+
+    <!-- Summary -->
+    <div class="result-card">
+      <h3>📊 Сводка</h3>
+      <div class="summary-grid" id="summary"></div>
+    </div>
+
+    <!-- Specification table -->
+    <div class="result-card">
+      <h3>📋 Спецификация материалов</h3>
+      <div class="table-wrap">
+        <table class="spec-table" id="specTable"></table>
+      </div>
+    </div>
+
+    <!-- Constructive description -->
+    <div class="result-card">
+      <h3>🔧 Конструктив</h3>
+      <div class="constructive-text" id="constructive"></div>
+    </div>
+
+    <!-- Visualization -->
+    <div class="result-card">
+      <h3>📐 Визуализация</h3>
+      <div class="viz-container">
+        <div class="viz-box">
+          <h4>Вид сбоку (длинная сторона)</h4>
+          <div id="vizSide"></div>
+        </div>
+        <div class="viz-box">
+          <h4>Вид сверху</h4>
+          <div id="vizTop"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="disclaimer">
+      * Расчёт ориентировочный. Конструктив может корректироваться под конкретное изделие.<br>
+      © ООО «Эверест-Тех»
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+// ============================================================
+// DATA & STATE
+// ============================================================
+let lastResult = null;
+
+// ============================================================
+// HELPERS
+// ============================================================
+function vol(w_mm, h_mm, l_mm) {
+  return (w_mm / 1000) * (h_mm / 1000) * (l_mm / 1000);
+}
+function fmt(n, d=4) {
+  return Number(n.toFixed(d));
+}
+function fmtR(n) {
+  return n.toLocaleString('ru-RU', { maximumFractionDigits: 0 });
+}
+
+// ============================================================
+// CORE CALCULATION
+// ============================================================
+function calculate() {
+  // Read inputs
+  const W = parseInt(document.querySelector('input[name="width"]:checked').value);
+  const L = parseInt(document.getElementById('length').value);
+  const H = parseInt(document.getElementById('height').value);
+  const mass = parseFloat(document.getElementById('weight').value);
+  const price = parseFloat(document.getElementById('price').value);
+
+  // Validate
+  if (L < 500 || L > 6000 || H < 300 || H > 2500 || mass < 10 || mass > 5000 || price < 1) {
+    alert('Проверьте введённые данные!');
+    return;
+  }
+
+  const items = []; // { group, name, section, w_mm, h_mm, len_mm, qty }
+
+  // ---------- PALLET (Паллет) ----------
+  // Deck boards
+  const deckCount = W === 1200 ? 5 : 4;
+  items.push({ group:'Паллет', name:'Доска настила', w:100, h:25, len:L, qty:deckCount });
+
+  // Runners (полозья)
+  let runnerW, runnerH, runnerQty;
+  if (mass <= 500)       { runnerW=50;  runnerH=50;  runnerQty=3; }
+  else if (mass <= 1500) { runnerW=80;  runnerH=80;  runnerQty=3; }
+  else if (mass <= 2500) { runnerW=100; runnerH=100; runnerQty=3; }
+  else if (mass <= 3000) { runnerW=100; runnerH=100; runnerQty=5; }
+  else                   { runnerW=100; runnerH=100; runnerQty=5; }
+  items.push({ group:'Паллет', name:'Полоз (брусок)', w:runnerW, h:runnerH, len:W, qty:runnerQty });
+
+  // Intermediate cross deck boards
+  let crossDeckQty = 0;
+  if (L > 1500) {
+    crossDeckQty = Math.max(2, Math.floor((L - 1) / 500) - 1);
+    if (crossDeckQty > 5) crossDeckQty = 5;
+    items.push({ group:'Паллет', name:'Доска настила поперечная', w:100, h:25, len:W, qty:crossDeckQty });
+  }
+
+  // ---------- FRAME (Каркас) ----------
+  let postW;
+  if (mass <= 1000) postW = 40;
+  else if (mass <= 3000) postW = 50;
+  else postW = 60;
+
+  // Corner posts
+  items.push({ group:'Каркас', name:'Угловая стойка', w:postW, h:postW, len:H, qty:4 });
+
+  // Intermediate posts along length
+  let interPostsPerSide = 0;
+  if (L > 2000) {
+    interPostsPerSide = Math.floor((L - 1) / 1000) - 1;
+    if (interPostsPerSide < 1) interPostsPerSide = 1;
+  }
+  const totalInterPosts = interPostsPerSide * 2; // two long sides
+  if (totalInterPosts > 0) {
+    items.push({ group:'Каркас', name:'Промежуточная стойка', w:postW, h:postW, len:H, qty:totalInterPosts });
+  }
+
+  // ---------- CLADDING (Обшивка) ----------
+  const rowsH = Math.floor(H / 150);
+  // Long walls
+  const longWallBoards = rowsH * 2;
+  if (longWallBoards > 0) {
+    items.push({ group:'Обшивка', name:'Доска длинной стенки', w:100, h:25, len:L, qty:longWallBoards });
+  }
+  // Short walls
+  const shortWallBoards = rowsH * 2;
+  if (shortWallBoards > 0) {
+    items.push({ group:'Обшивка', name:'Доска короткой стенки', w:100, h:25, len:W, qty:shortWallBoards });
+  }
+
+  // ---------- LID (Крышка) ----------
+  const lidBoardCount = W === 1200 ? 5 : 4;
+  items.push({ group:'Крышка', name:'Доска крышки', w:100, h:25, len:L, qty:lidBoardCount });
+  items.push({ group:'Крышка', name:'Поперечная рейка крышки', w:50, h:25, len:W, qty:2 });
+
+  // ---------- COMPUTE VOLUMES ----------
+  let totalVol = 0;
+  const rows = items.map(it => {
+    const unitVol = vol(it.w, it.h, it.len);
+    const total = unitVol * it.qty;
+    totalVol += total;
+    return { ...it, unitVol, total };
+  });
+
+  const woodMass = totalVol * 500; // pine density
+  const cost = totalVol * price;
+  const ratio = woodMass / mass;
+
+  lastResult = { W, L, H, mass, price, rows, totalVol, woodMass, cost, ratio,
+    runnerW, runnerH, runnerQty, postW, deckCount, crossDeckQty, rowsH,
+    lidBoardCount, interPostsPerSide, totalInterPosts };
+
+  renderResults();
+}
+
+// ============================================================
+// RENDER RESULTS
+// ============================================================
+function renderResults() {
+  const r = lastResult;
+  const el = document.getElementById('results');
+  el.classList.add('visible');
+  document.getElementById('downloadBtn').disabled = false;
+
+  // Summary
+  document.getElementById('summary').innerHTML = `
+    <div class="summary-item"><div class="value">${fmt(r.totalVol, 4)}</div><div class="label">Объём пиломатериала, м³</div></div>
+    <div class="summary-item"><div class="value">${fmtR(Math.round(r.woodMass))}</div><div class="label">Вес упаковки, кг</div></div>
+    <div class="summary-item"><div class="value">${fmtR(Math.round(r.cost))}</div><div class="label">Себестоимость, ₽</div></div>
+    <div class="summary-item"><div class="value">${fmt(r.ratio, 2)}</div><div class="label">Коэф. упаковка / груз</div></div>
+  `;
+
+  // Specification table
+  let html = `<thead><tr>
+    <th>Элемент</th><th>Сечение, мм</th><th>Длина, мм</th><th>Кол-во</th><th>Ед. объём, м³</th><th>Всего, м³</th>
+  </tr></thead><tbody>`;
+
+  let currentGroup = '';
+  const groupTotals = {};
+  r.rows.forEach(row => {
+    if (row.group !== currentGroup) {
+      currentGroup = row.group;
+      html += `<tr class="group-header"><td colspan="6">${currentGroup}</td></tr>`;
+    }
+    groupTotals[row.group] = (groupTotals[row.group] || 0) + row.total;
+    html += `<tr>
+      <td>${row.name}</td>
+      <td>${row.w}×${row.h}</td>
+      <td>${row.len}</td>
+      <td>${row.qty}</td>
+      <td>${fmt(row.unitVol, 5)}</td>
+      <td>${fmt(row.total, 5)}</td>
+    </tr>`;
+  });
+  html += `<tr class="total-row">
+    <td colspan="5">ИТОГО</td><td>${fmt(r.totalVol, 4)} м³</td>
+  </tr>`;
+  html += '</tbody>';
+  document.getElementById('specTable').innerHTML = html;
+
+  // Constructive text
+  const desc = buildDescription(r);
+  document.getElementById('constructive').innerHTML = desc;
+
+  // Visualization
+  renderVizSide(r);
+  renderVizTop(r);
+
+  // Scroll to results
+  el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function buildDescription(r) {
+  let s = '';
+  s += `<strong>Паллет:</strong> ${r.deckCount} досок настила 25×100×${r.L}`;
+  if (r.crossDeckQty > 0) s += `, ${r.crossDeckQty} поперечных досок 25×100×${r.W}`;
+  s += `, ${r.runnerQty} полозьев ${r.runnerW}×${r.runnerH}×${r.W}.<br>`;
+
+  s += `<strong>Каркас:</strong> 4 угловых стойки ${r.postW}×${r.postW}×${r.H}`;
+  if (r.totalInterPosts > 0) s += ` + ${r.totalInterPosts} промежуточных стоек ${r.postW}×${r.postW}×${r.H}`;
+  s += '.<br>';
+
+  s += `<strong>Обшивка:</strong> ${r.rowsH} рядов досок 25×100 по высоте (зазор ~50 мм). `;
+  s += `Длинные стенки: ${r.rowsH * 2} шт ×${r.L} мм. `;
+  s += `Короткие стенки: ${r.rowsH * 2} шт ×${r.W} мм.<br>`;
+
+  s += `<strong>Крышка:</strong> ${r.lidBoardCount} досок 25×100×${r.L}, 2 поперечных рейки 25×50×${r.W}.<br>`;
+
+  s += `<br><strong>Габариты ящика:</strong> ${r.L} × ${r.W} × ${r.H + r.runnerH} мм (с паллетом). `;
+  s += `Общий вес с грузом: ~${fmtR(Math.round(r.mass + r.woodMass))} кг.`;
+
+  return s;
+}
+
+// ============================================================
+// SVG VISUALIZATION
+// ============================================================
+function renderVizSide(r) {
+  const pad = 40;
+  const totalH = r.H + r.runnerH + 25; // box height + runners + lid
+  const totalL = r.L;
+  const scaleX = 360 / totalL;
+  const scaleY = 220 / totalH;
+  const sc = Math.min(scaleX, scaleY);
+  const svgW = totalL * sc + pad * 2;
+  const svgH = totalH * sc + pad * 2 + 30;
+
+  const ox = pad;
+  const oy = pad + 10;
+
+  let svg = `<svg viewBox="0 0 ${svgW} ${svgH}" xmlns="http://www.w3.org/2000/svg" style="background:none;">`;
+  const c = { wood: '#8d6e63', woodDark: '#5d4037', line: '#a1887f', text: '#ccc', dim: '#4caf50', bg: '#3e2723' };
+
+  // Runner blocks
+  const runnerY = oy + (r.H + 25) * sc;
+  const runnerH_sc = r.runnerH * sc;
+  for (let i = 0; i < r.runnerQty; i++) {
+    const frac = r.runnerQty === 1 ? 0.5 : i / (r.runnerQty - 1);
+    const rx = ox + 5; // side view — runners shown as rectangles at bottom
+    svg += `<rect x="${ox}" y="${runnerY}" width="${totalL * sc}" height="${runnerH_sc}" rx="1" fill="none" stroke="${c.woodDark}" stroke-width="0.5" stroke-dasharray="4,4" opacity="0.3"/>`;
+    break; // side view: just show one continuous runner line
+  }
+  // Runner rect
+  svg += `<rect x="${ox}" y="${runnerY}" width="${totalL * sc}" height="${runnerH_sc}" rx="2" fill="${c.bg}" stroke="${c.woodDark}" stroke-width="1"/>`;
+  // Runner cross marks
+  for (let i = 0; i < r.runnerQty; i++) {
+    const frac = r.runnerQty === 1 ? 0.5 : i / (r.runnerQty - 1);
+    const px = ox + frac * totalL * sc;
+    svg += `<line x1="${px}" y1="${runnerY}" x2="${px}" y2="${runnerY + runnerH_sc}" stroke="${c.line}" stroke-width="0.7" opacity="0.5"/>`;
+  }
+
+  // Pallet deck
+  const deckY = oy + r.H * sc;
+  const deckH_sc = 25 * sc;
+  svg += `<rect x="${ox}" y="${deckY}" width="${totalL * sc}" height="${deckH_sc}" rx="1" fill="${c.wood}" stroke="${c.woodDark}" stroke-width="1"/>`;
+
+  // Box walls (side)
+  const wallY = oy;
+  const wallH_sc = r.H * sc;
+  svg += `<rect x="${ox}" y="${wallY}" width="${totalL * sc}" height="${wallH_sc}" rx="1" fill="none" stroke="${c.line}" stroke-width="1.5"/>`;
+
+  // Wall boards (horizontal lines for cladding)
+  for (let i = 0; i < r.rowsH; i++) {
+    const by = wallY + wallH_sc - (i * 150) * sc - 25 * sc;
+    if (by < wallY) break;
+    svg += `<rect x="${ox}" y="${by}" width="${totalL * sc}" height="${Math.min(100 * sc, 8)}" rx="0.5" fill="${c.wood}" stroke="${c.woodDark}" stroke-width="0.5" opacity="0.7"/>`;
+  }
+
+  // Corner posts
+  const postW_sc = Math.max(r.postW * sc, 3);
+  svg += `<rect x="${ox}" y="${wallY}" width="${postW_sc}" height="${wallH_sc}" fill="${c.woodDark}" stroke="${c.line}" stroke-width="0.5"/>`;
+  svg += `<rect x="${ox + totalL * sc - postW_sc}" y="${wallY}" width="${postW_sc}" height="${wallH_sc}" fill="${c.woodDark}" stroke="${c.line}" stroke-width="0.5"/>`;
+
+  // Intermediate posts
+  if (r.interPostsPerSide > 0) {
+    for (let i = 1; i <= r.interPostsPerSide; i++) {
+      const frac = i / (r.interPostsPerSide + 1);
+      const px = ox + frac * totalL * sc - postW_sc / 2;
+      svg += `<rect x="${px}" y="${wallY}" width="${postW_sc}" height="${wallH_sc}" fill="${c.woodDark}" stroke="${c.line}" stroke-width="0.5" opacity="0.6"/>`;
+    }
+  }
+
+  // Lid
+  const lidY = oy - 4;
+  svg += `<rect x="${ox}" y="${lidY}" width="${totalL * sc}" height="${deckH_sc}" rx="1" fill="${c.wood}" stroke="${c.woodDark}" stroke-width="1"/>`;
+
+  // Dimension arrows
+  const dimY1 = runnerY + runnerH_sc + 18;
+  // Length dimension
+  svg += dimArrow(ox, dimY1, ox + totalL * sc, dimY1, `${r.L}`, c.dim, c.text);
+  // Height dimension
+  const dimX1 = ox + totalL * sc + 14;
+  svg += dimArrowV(dimX1, lidY, dimX1, runnerY + runnerH_sc, `${r.H + r.runnerH + 25}`, c.dim, c.text);
+
+  svg += '</svg>';
+  document.getElementById('vizSide').innerHTML = svg;
+}
+
+function renderVizTop(r) {
+  const pad = 40;
+  const scaleX = 360 / r.L;
+  const scaleY = 220 / r.W;
+  const sc = Math.min(scaleX, scaleY);
+  const svgW = r.L * sc + pad * 2;
+  const svgH = r.W * sc + pad * 2 + 20;
+  const ox = pad, oy = pad;
+  const c = { wood: '#8d6e63', woodDark: '#5d4037', line: '#a1887f', text: '#ccc', dim: '#4caf50', bg: '#3e2723' };
+
+  let svg = `<svg viewBox="0 0 ${svgW} ${svgH}" xmlns="http://www.w3.org/2000/svg" style="background:none;">`;
+
+  // Outer rectangle
+  svg += `<rect x="${ox}" y="${oy}" width="${r.L * sc}" height="${r.W * sc}" rx="2" fill="${c.bg}" stroke="${c.line}" stroke-width="1.5"/>`;
+
+  // Lid boards (lengthwise)
+  const lidCount = r.W === 1200 ? 5 : 4;
+  for (let i = 0; i < lidCount; i++) {
+    const frac = lidCount === 1 ? 0.5 : i / (lidCount - 1);
+    const by = oy + frac * r.W * sc - (100 * sc) / 2;
+    svg += `<rect x="${ox}" y="${by}" width="${r.L * sc}" height="${Math.max(100 * sc, 3)}" rx="0.5" fill="${c.wood}" stroke="${c.woodDark}" stroke-width="0.5" opacity="0.8"/>`;
+  }
+
+  // Cross rails on lid
+  const railW = Math.max(50 * sc, 2);
+  const r1x = ox + r.L * sc * 0.15;
+  const r2x = ox + r.L * sc * 0.85;
+  svg += `<rect x="${r1x}" y="${oy}" width="${railW}" height="${r.W * sc}" fill="${c.woodDark}" stroke="${c.line}" stroke-width="0.5" opacity="0.6"/>`;
+  svg += `<rect x="${r2x}" y="${oy}" width="${railW}" height="${r.W * sc}" fill="${c.woodDark}" stroke="${c.line}" stroke-width="0.5" opacity="0.6"/>`;
+
+  // Corner posts (dots)
+  const pw = Math.max(r.postW * sc, 4);
+  svg += `<rect x="${ox}" y="${oy}" width="${pw}" height="${pw}" fill="${c.line}" rx="1"/>`;
+  svg += `<rect x="${ox + r.L * sc - pw}" y="${oy}" width="${pw}" height="${pw}" fill="${c.line}" rx="1"/>`;
+  svg += `<rect x="${ox}" y="${oy + r.W * sc - pw}" width="${pw}" height="${pw}" fill="${c.line}" rx="1"/>`;
+  svg += `<rect x="${ox + r.L * sc - pw}" y="${oy + r.W * sc - pw}" width="${pw}" height="${pw}" fill="${c.line}" rx="1"/>`;
+
+  // Dimensions
+  const dimY1 = oy + r.W * sc + 18;
+  svg += dimArrow(ox, dimY1, ox + r.L * sc, dimY1, `${r.L}`, c.dim, c.text);
+  const dimX1 = ox + r.L * sc + 14;
+  svg += dimArrowV(dimX1, oy, dimX1, oy + r.W * sc, `${r.W}`, c.dim, c.text);
+
+  svg += '</svg>';
+  document.getElementById('vizTop').innerHTML = svg;
+}
+
+function dimArrow(x1, y, x2, y2, label, strokeColor, textColor) {
+  const mid = (x1 + x2) / 2;
+  return `
+    <line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="${strokeColor}" stroke-width="1"/>
+    <line x1="${x1}" y1="${y-4}" x2="${x1}" y2="${y+4}" stroke="${strokeColor}" stroke-width="1"/>
+    <line x1="${x2}" y1="${y-4}" x2="${x2}" y2="${y+4}" stroke="${strokeColor}" stroke-width="1"/>
+    <polygon points="${x1},${y} ${x1+5},${y-2.5} ${x1+5},${y+2.5}" fill="${strokeColor}"/>
+    <polygon points="${x2},${y} ${x2-5},${y-2.5} ${x2-5},${y+2.5}" fill="${strokeColor}"/>
+    <text x="${mid}" y="${y + 14}" text-anchor="middle" fill="${textColor}" font-size="11" font-family="sans-serif">${label}</text>
+  `;
+}
+
+function dimArrowV(x, y1, x2, y2, label, strokeColor, textColor) {
+  const mid = (y1 + y2) / 2;
+  return `
+    <line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}" stroke="${strokeColor}" stroke-width="1"/>
+    <line x1="${x-4}" y1="${y1}" x2="${x+4}" y2="${y1}" stroke="${strokeColor}" stroke-width="1"/>
+    <line x1="${x-4}" y1="${y2}" x2="${x+4}" y2="${y2}" stroke="${strokeColor}" stroke-width="1"/>
+    <polygon points="${x},${y1} ${x-2.5},${y1+5} ${x+2.5},${y1+5}" fill="${strokeColor}"/>
+    <polygon points="${x},${y2} ${x-2.5},${y2-5} ${x+2.5},${y2-5}" fill="${strokeColor}"/>
+    <text x="${x + 14}" y="${mid + 4}" text-anchor="start" fill="${textColor}" font-size="11" font-family="sans-serif">${label}</text>
+  `;
+}
+
+// ============================================================
+// DOWNLOAD SPECIFICATION
+// ============================================================
+function downloadSpec() {
+  if (!lastResult) return;
+  const r = lastResult;
+  let txt = '═══════════════════════════════════════════════════\n';
+  txt += '  ООО «ЭВЕРЕСТ-ТЕХ» — СПЕЦИФИКАЦИЯ УПАКОВКИ\n';
+  txt += '═══════════════════════════════════════════════════\n\n';
+  txt += `Дата: ${new Date().toLocaleDateString('ru-RU')}\n`;
+  txt += `Габариты ящика: ${r.L} × ${r.W} × ${r.H} мм\n`;
+  txt += `Вес груза: ${r.mass} кг\n`;
+  txt += `Цена пиломатериала: ${fmtR(r.price)} ₽/м³\n\n`;
+  txt += '───────────────────────────────────────────────────\n';
+  txt += `${'Элемент'.padEnd(32)} ${'Сечение'.padEnd(10)} ${'Длина'.padEnd(8)} ${'Кол'.padEnd(5)} ${'Объём м³'.padEnd(10)}\n`;
+  txt += '───────────────────────────────────────────────────\n';
+
+  let currentGroup = '';
+  r.rows.forEach(row => {
+    if (row.group !== currentGroup) {
+      currentGroup = row.group;
+      txt += `\n  [ ${currentGroup.toUpperCase()} ]\n`;
+    }
+    txt += `  ${row.name.padEnd(30)} ${(row.w+'×'+row.h).padEnd(10)} ${String(row.len).padEnd(8)} ${String(row.qty).padEnd(5)} ${fmt(row.total, 5)}\n`;
+  });
+
+  txt += '\n───────────────────────────────────────────────────\n';
+  txt += `  ИТОГО объём:        ${fmt(r.totalVol, 4)} м³\n`;
+  txt += `  Вес упаковки:       ${Math.round(r.woodMass)} кг\n`;
+  txt += `  Себестоимость:      ${fmtR(Math.round(r.cost))} ₽\n`;
+  txt += `  Коэф. упак/груз:   ${fmt(r.ratio, 2)}\n`;
+  txt += '═══════════════════════════════════════════════════\n';
+  txt += '* Расчёт ориентировочный.\n';
+
+  const blob = new Blob([txt], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `spec_${r.L}x${r.W}x${r.H}_${r.mass}kg.txt`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+// Auto-calculate on Enter key
+document.querySelectorAll('input').forEach(inp => {
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') calculate(); });
+});
+</script>
+
+</body>
+</html>
